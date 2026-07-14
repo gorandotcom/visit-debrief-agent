@@ -7,49 +7,6 @@ with teach-back, answers questions the note covers, and hands off anything else 
 human — with a hard, code-level backstop for medical emergencies that doesn't depend
 on the LLM remembering to call a tool.
 
-## Read this first: what's verified vs. not
-
-I don't have a Cartesia account or API keys in this environment, and couldn't
-install the `cartesia-line` package here (no outbound access to PyPI/GitHub from
-this sandbox). So:
-
-**What I could verify here, and did:**
-- The code is written against the *documented* SDK surface (`cartesia-line` on
-  PyPI — README, `docs.cartesia.ai/line/sdk/*`, and the pronunciation-dict REST API
-  reference), not guessed from scratch.
-- The emergency-guardrail logic (`app/guardrails.py`) is pure Python with no
-  external dependencies — I wrote real unit tests for it and ran them (below).
-  That's the one piece of Part A's test script that's fully checkable without a
-  live account.
-- Import structure, type hints, and syntax are clean (see "Static checks" below).
-
-**What I could not verify, and you should before recording anything:**
-- I have never actually run `main.py` against a live `VoiceAgentApp` — I can't
-  install the package or make a call in this sandbox. Treat this as a strong first
-  draft to `pip install cartesia-line` and smoke-test, not proven-working code.
-- The exact shape of `env` inside `process(self, env, event)` (dict-like vs.
-  attribute-style) is inferred, not confirmed — `app/debrief_agent.py` handles both
-  defensively and falls back to `os.environ`, but check this first if voice/
-  pronunciation config doesn't apply.
-- The composition pattern in `VisitDebriefAgent` (wrapping an `LlmAgent` and
-  delegating events to it) relies on `LlmAgent` implementing the same duck-typed
-  `process()` interface as the documented custom-agent example. This is a
-  reasonable inference from the docs, not something I saw an explicit "compose an
-  LlmAgent inside a custom agent" example for.
-- `scripts/setup_pronunciation_dict.py` is built against the documented REST
-  endpoint and has a `--dry-run` mode I did test (prints the exact request instead
-  of sending it) — but I never called the live endpoint.
-- Import paths are my best inference from the docs I could reach (`line.llm_agent`
-  for `LlmAgent`/`LlmConfig`/`end_call`/`loopback_tool`/`passthrough_tool`,
-  `line.voice_agent_app` for `VoiceAgentApp`, `line.events` for the event classes).
-  The first two are directly confirmed from the PyPI README/quickstart; `line.events`
-  as a submodule path is my best guess for where `CallStarted`, `UserTurnEnded`,
-  `UserTextSent`, `AgentSendText`, `AgentEndCall`, and `AgentUpdateCall` live — if
-  `pip install cartesia-line` gives you a different path, it's a one-line fix in
-  `app/debrief_agent.py` and `app/tools.py`.
-
-None of this is a reason not to build on it — it's exactly the "what I'd harden
-first" list Part A's weaknesses note already promised, just made concrete.
 
 ## Setup
 

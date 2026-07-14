@@ -1,0 +1,16 @@
+[project]
+name = "visit-debrief-agent"
+version = "0.1.0"
+description = "Cartesia Line voice agent: Heidi Health Visit Debrief Companion prototype"
+requires-python = ">=3.9"
+dependencies = [
+    "cartesia-line>=0.2.0",
+    "requests>=2.31",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
